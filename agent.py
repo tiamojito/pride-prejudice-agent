@@ -34,19 +34,34 @@ def match(text):
             best, best_score = s, score
     return best, best_score
 
+TRY_NEXT = (
+    "Want to try another one? Send a full sentence, for example:\n"
+    "- \"Women are not suited to be national leaders.\"\n"
+    "- \"Old people cannot start a business.\"\n"
+    "- \"People without a university degree cannot become mathematicians.\"\n"
+    "Or send your own prejudice in a full sentence."
+)
+
 def answer(text):
     if not text.strip():
-        return "Tell me a prejudice you catch yourself holding - about a job, a generation, a place, a way of life - and I will answer with a real story that breaks it."
+        return ("Tell me a prejudice you catch yourself holding - about a job, a generation, a place, a way of life - "
+                "and I will answer with a real story that breaks it.\n\n" + TRY_NEXT)
+    lowered = text.lower()
+    if "who else" in lowered or "why does this story count" in lowered or "try another" in lowered:
+        return (
+            "Each message I match one verified story to the stereotype in that message, "
+            "so a follow-up works best as a new full sentence.\n\n" + TRY_NEXT
+        )
     story, score = match(text)
     if story is None:
-        return ("No close match in my 20 verified stories yet - yours might be the one that teaches us something new. "
-                "Try one like: 'Women are bad at math' or 'Old people cannot start a business.'")
+        return ("No close match in my 20 verified stories yet - yours might be the one that teaches us something new.\n\n"
+                + TRY_NEXT)
     return (
         "History has an answer for that:\n\n"
         f"**{story['person']}** - {story['fact']}\n\n"
         f"The stereotype: \"{story['bias']}\"\n"
-        f"Source: {story['source']}\n\n"
-        "Thanks for staying open. Want to try another one?"
+        f"Source: {story['source']} - supports the claim above about {story['person']}.\n\n"
+        "Thanks for staying open.\n\n" + TRY_NEXT
     )
 
 agent = Agent(name="Pride and Prejudice")
